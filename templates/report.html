@@ -1,0 +1,78 @@
+{% macro fixes(items) %}
+<table><tr><th>Severity</th><th>Issue</th><th>Why it matters</th><th>What customers see</th><th>What to change, and where</th></tr>
+{% for c in items %}<tr><td class="pill" style="color:{{ colors[c.severity] }}">{{ c.severity|capitalize }}</td>
+<td><strong>{{ c.name }}</strong>{% if c.evidence %}<br><code>{{ c.evidence }}</code>{% endif %}</td><td>{{ c.detail }}</td><td>{{ c.customer }}</td>
+<td>{{ c.fix }}<br><span class="muted"><strong>Where:</strong> {{ c.where }}</span></td></tr>{% endfor %}</table>
+{% endmacro %}
+{% macro donut(segs) %}
+<svg width="150" height="150" viewBox="0 0 200 200" role="img" aria-label="Check results chart"><g transform="rotate(-90 100 100)">
+{% for g in segs %}<circle cx="100" cy="100" r="70" fill="none" stroke="{{ g.color }}" stroke-width="28" stroke-dasharray="{{ g.dash }}" stroke-dashoffset="{{ g.offset }}"/>{% endfor %}</g></svg>
+<div class="legend">{% for g in segs %}<div><span style="background:{{ g.color }}"></span>{{ g.label }}: {{ g.n }}</div>{% endfor %}</div>
+{% endmacro %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website report: {{ r.domain }}</title>
+<style>
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#101828;background:#f4f6f8;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px}
+h1{margin:0 0 4px;font-size:1.6rem} h2{margin:44px 0 10px;font-size:1.3rem;border-top:1px solid #dfe4ea;padding-top:14px} h3{margin:26px 0 8px;font-size:1.05rem}
+.muted{color:#566174}.panel{background:#fff;border:1px solid #dfe4ea;border-radius:8px;padding:18px;margin-bottom:16px}
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.big{font-size:3.2rem;font-weight:800;line-height:1}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe4ea;margin-bottom:12px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #dfe4ea;vertical-align:top;font-size:.88rem;word-break:break-word}
+th{background:#f4f6f8}.pill{font-weight:700;font-size:.8rem}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.chip{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #dfe4ea;vertical-align:middle;margin-right:6px}
+@media print{body{background:#fff}.panel{break-inside:avoid}}
+</style></head><body><div class="wrap">
+<h1>Website report: {{ r.domain }}</h1>
+<p class="muted">Scanned {{ r.scanned_at }}. Based on public DNS records and the website's homepage only.</p>
+
+<h2>1. How good is your website</h2>
+{% if s.readable %}
+<div class="panel score"><div class="big" style="color:{{ colors.pass if s.score>=75 else colors.medium if s.score>=50 else colors.critical }}">{{ s.grade }}</div>
+<div><strong>{{ s.score }}% good</strong><br>{{ s.verdict }}<br><span class="muted">{{ s.final_url }} (HTTP {{ s.status }}, {{ s.response_ms }} ms). {{ s.scope }}</span></div>{{ donut(ssegs) }}</div>
+
+<div class="panel"><strong>How will customers feel?</strong> {{ s.customer_experience.label }}.
+{% if s.customer_experience.reasons %}Main causes: {{ s.customer_experience.reasons|join('; ') }}.{% endif %}<br><span class="muted">{{ s.customer_experience.note }}</span>
+<p><strong>Can customers ask questions?</strong> {% if s.queries.missing %}No clear way found. Add a contact form, a visible email or phone number, and ideally a chat assistant.{% else %}Yes: {{ s.queries.channels|join(', ') }}.{% endif %}</p>
+<p><strong>Colours used:</strong> {% for c in s.palette.colors %}<span class="chip" style="background:{{ c.hex }}"></span>{{ c.hex }}{% if c.neutral %} (neutral){% endif %}&nbsp; {% else %}none measured{% endfor %}<br>
+<strong>Fonts:</strong> {{ s.palette.fonts|join(', ') or 'none found' }}.
+<span class="muted">{% if s.palette.families > 6 %}{{ s.palette.families }} colour families are in use. Too many colours make a site look inconsistent and hide what matters most.{% else %}Colour use looks controlled.{% endif %}</span></p>
+<p><strong>Was it built with AI?</strong> {{ s.ai.label }}.{% if s.platform %} Platform detected: {{ s.platform }}.{% endif %}
+{% if s.ai.signals %}<ul>{% for g in s.ai.signals %}<li>{{ g.signal }} ({{ g.strength }})</li>{% endfor %}</ul>{% endif %}<span class="muted">{{ s.ai.note }}</span></p></div>
+
+{% set sf = s.checks|selectattr('status','equalto','fail')|list %}
+<h3>What to fix on your website ({{ sf|length }})</h3>
+{% if sf %}{{ fixes(sf) }}{% else %}<p>No problems found.</p>{% endif %}
+<h3>What your website is missing</h3>
+<table><tr><th>Feature</th><th>Status</th><th>Priority</th><th>Why it matters</th><th>What to add, and where</th></tr>
+{% for f in s.features %}<tr><td><strong>{{ f.name }}</strong></td><td>{{ f.status }}</td><td>{{ f.priority }}</td><td>{{ f.why }}</td><td>{{ f.where }}</td></tr>{% endfor %}</table>
+{% else %}
+<div class="panel">{{ s.error or 'The website could not be checked.' }}</div>
+{% endif %}
+
+<h2>2. How safe is your website</h2>
+<div class="panel score"><div class="big" style="color:{{ colors.pass if r.score>=75 else colors.medium if r.score>=50 else colors.critical }}">{{ r.grade }}</div>
+<div><strong>{{ r.score }}% safe</strong><br>{{ r.verdict }}<br>Email spoofing risk: <strong>{{ r.risk.level }}</strong><br><span class="muted">{{ r.risk.reason }}</span></div>{{ donut(segs) }}</div>
+{% if r.top_fixes %}<div class="panel"><strong>Fix these first:</strong><ol>{% for f in r.top_fixes %}<li>{{ f.name }}. {{ f.fix }}</li>{% endfor %}</ol>
+<span class="muted">Most issues are invisible until someone abuses them. What customers notice is the result: fake emails, your real emails in spam, a browser security warning, or a site that will not load.</span></div>{% endif %}
+<h3>Summary by area</h3>
+<table><tr><th>Area</th><th>Checks passed</th><th>Issues</th></tr>{% for c in r.categories %}<tr><td>{{ c.category }}</td><td>{{ c.passed }}</td><td>{{ c.issues }}</td></tr>{% endfor %}</table>
+{% set fails = r.checks|selectattr('status','equalto','fail')|list %}
+<h3>What to fix ({{ fails|length }})</h3>
+{% if fails %}{{ fixes(fails) }}{% else %}<p>No problems found.</p>{% endif %}
+<h3>Checks that passed</h3>
+<table><tr><th>Area</th><th>Check</th><th>Detail</th></tr>{% for c in r.checks|selectattr('status','equalto','pass') %}<tr><td>{{ c.category }}</td><td>{{ c.name }}</td><td>{{ c.detail }}{% if c.evidence %}<br><code>{{ c.evidence }}</code>{% endif %}</td></tr>{% endfor %}</table>
+{% set infos = r.checks|selectattr('status','equalto','info')|list %}
+{% if infos %}<h3>Not scored</h3><table><tr><th>Check</th><th>Note</th></tr>{% for c in infos %}<tr><td>{{ c.name }}</td><td>{{ c.detail }}</td></tr>{% endfor %}</table>{% endif %}
+<h3>DNS records found</h3>
+<table>{% for k,v in r.records.items() %}<tr><th style="width:170px">{{ k }}</th><td>{% if v %}{% for x in v %}{{ x }}<br>{% endfor %}{% else %}none{% endif %}</td></tr>{% endfor %}</table>
+
+{% if r.routine %}<h2>3. Your security routine</h2>
+<table><tr><th>Group</th><th>Item</th><th>Status</th><th>What to do</th></tr>
+{% for x in r.routine %}<tr><td>{{ x.group }}</td><td><strong>{{ x.title }}</strong></td>
+<td>{{ {'ok':'Checked: OK','issue':'Needs fixing','unknown':"Couldn't check",'manual':'You check this'}[x.state] }}</td><td>{{ x.tip }}</td></tr>{% endfor %}</table>{% endif %}
+<p class="muted" style="margin-top:28px">This is a quick check of public DNS records and the homepage, not a full audit or user test. Findings are measurable signals, not proof of how customers feel. Provided as-is without warranty.
+Think a result is wrong, or have a complaint? Contact the owner: {{ site.contact }}.</p>
+</div></body></html>

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: website-checker
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: REPO_URL
+        sync: false
+      - key: OWNER_NAME
+        sync: false
+      - key: JURISDICTION
+        sync: false

@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | Website Checker</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="legal"><p><a href="/">&larr; Back to the checker</a></p>{% block body %}{% endblock %}
+<p class="muted" style="margin-top:36px">Questions, corrections or complaints: <a href="mailto:{{ site.contact }}">{{ site.contact }}</a>. This is a plain-language summary and is not legal advice.</p></div></body></html>

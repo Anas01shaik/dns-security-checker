@@ -1,0 +1,15 @@
+{% extends "legal.html" %}{% block title %}Terms of use{% endblock %}{% block body %}
+<h1>Terms of use</h1><p class="muted">Plain-language terms for this free tool, run by {{ site.owner }}.</p>
+<h2>What this tool is for</h2><p>It helps website owners see what is working on their domain and what to improve. It is free and informational.</p>
+<h2>Anyone can check any public website</h2>
+<p>You can check any public website. The default check only reads information that is already public (DNS records, the homepage and its public files), the same things a visitor's browser sees, and it changes nothing.</p>
+<p>The few checks that send extra requests, such as testing common admin addresses or asking nameservers for a zone transfer, run only when the domain owner has proven ownership. Please do not use the results to harm, harass or attack anyone. Accessing systems without permission can be an offence, for example under Sections 43 and 66 of India's Information Technology Act, 2000.</p>
+<h2>What the tool does, and never does</h2>
+<ul><li><strong>By default</strong> it reads public DNS records and your homepage, the same things any visitor's browser sees.</li>
+<li><strong>If you prove you own the domain</strong> (a small DNS record or file), it also requests a few common admin addresses and tests whether zone transfers are open.</li>
+<li><strong>It never</strong> guesses passwords, exploits weaknesses, scans ports, bypasses protections, or changes anything on your site.</li></ul>
+<h2>Not allowed</h2><p>Government and defence domains (such as .gov.in, .nic.in and .mil) are blocked. Do not use the tool for harassment, to disrupt a service, or to prepare an attack. Automated abuse is rate limited.</p>
+<h2>Accuracy</h2><p>Results are automated signals about public information. They are not a full security audit, a legal or compliance opinion, or proof of how customers feel. The service is provided as-is, without warranty, and to the extent the law allows the owner is not liable for decisions made from the results.</p>
+<h2>Site owners who see our requests</h2><p>The scanner identifies itself as <code>DomainSecurityChecker</code> in its User-Agent. If you want requests from it to stop, email the contact below and they will be blocked.</p>
+<h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at {{ site.city }} have jurisdiction, unless the law says otherwise.</p>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Website Checker: a free health check for your website</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="band">
+  <div class="w">
+    <div class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Website Checker</div>
+      <a href="#how">How it works</a>
+    </div>
+    <section class="hero">
+      <h1>How good and how safe is your website?</h1>
+      <p class="lead">A free health check for your website. See what is already working, what to improve, and exactly where to make each change.</p>
+      <form id="f" autocomplete="off">
+        <label for="d" style="position:absolute;left:-9999px">Domain name</label>
+        <input id="d" type="text" inputmode="url" spellcheck="false" placeholder="yourdomain.com" required>
+        <button id="b" type="submit">Scan your website</button>
+      </form>
+      <ul class="chips"><li>Email spoofing</li><li>DNS</li><li>HTTPS and headers</li><li>Customer experience</li><li>Search visibility</li></ul>
+      <p class="fine">Check any website. Free, no sign-up. We only look at public information, the way a visitor&rsquo;s browser does, and nothing on the site is changed. By checking you agree to the <a href="/terms">Terms</a>.</p>
+    </section>
+  </div>
+</div>
+
+<div class="w">
+  <main id="main" aria-live="polite">
+    <div class="card" id="how">
+      <h3>How it works</h3>
+      <p class="note">We read your domain’s public DNS records and your homepage, the same things any visitor’s browser sees. Part 1 scores how good the site is for customers. Part 2 scores how safe it is. Every problem says what to change and where.</p>
+    </div>
+  </main>
+  <footer>
+    <p>A quick, friendly check, not a full audit or user test. Findings are measurable signals, not proof of how customers feel. Provided as&#8209;is, without warranty.</p>
+    <p>Think a result is wrong, or have a question or complaint? Please contact the owner at <a href="mailto:{{ site.contact }}">{{ site.contact }}</a>.</p>
+    <p><a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="{{ site.repo }}">Source on GitHub</a></p>
+  </footer>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
