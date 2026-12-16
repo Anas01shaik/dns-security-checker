@@ -73,7 +73,7 @@ GitHub itself cannot run a Python server (GitHub Pages is static only), so GitHu
 
 1. Push this folder to a **public GitHub repository**.
 2. Go to **render.com**, choose **New, Blueprint**, and connect the repository. It reads `render.yaml`.
-3. Fill in the prompted variables: `CONTACT_EMAIL`, `OWNER_NAME`, `JURISDICTION` (your city, for the Terms), `REPO_URL`.
+3. Fill in the prompted variables: `CONTACT_EMAIL`, `Anas Shaik`, `JURISDICTION` (your city, for the Terms), `REPO_URL`.
    `SECRET_KEY` is generated for you.
 4. Deploy. Your service gets a public `https://...onrender.com` address. Free instances sleep when idle, so the first scan
    after a quiet period is slower.
